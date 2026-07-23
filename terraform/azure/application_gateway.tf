@@ -1,7 +1,16 @@
+locals {
+  backend_address_pool_name      = "example-beap"
+  frontend_port_name             = "example-feport"
+  frontend_ip_configuration_name = "example-feip"
+  http_setting_name              = "example-be-htst"
+  listener_name                  = "example-httplstn"
+  request_routing_rule_name      = "example-rqrt"
+}
+
 resource "azurerm_application_gateway" "network" {
   name                = "example-appgateway"
   resource_group_name = "example-resourceGroup"
-  location            = "example --West-US"
+  location            = "West US"
 
   sku {
     name     = "Standard_Small"
@@ -11,19 +20,19 @@ resource "azurerm_application_gateway" "network" {
 
   gateway_ip_configuration {
     name      = "my-gateway-ip-configuration"
-    subnet_id = "your subnet id"
+    subnet_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example-resourceGroup/providers/Microsoft.Network/virtualNetworks/example-vnet/subnets/example-subnet"
   }
 
   frontend_port {
-    name = "name"
-    port = "port-no"
+    name = local.frontend_port_name
+    port = 80
   }
   ####Missing WAF block: As per azure best practices, it is important to have a web application firewall enabled at application gateway.
 
 
   frontend_ip_configuration {
-    name                 = "name"
-    public_ip_address_id = "Ip-address"
+    name                 = local.frontend_ip_configuration_name
+    public_ip_address_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example-resourceGroup/providers/Microsoft.Network/publicIPAddresses/example-pip"
   }
 
   backend_address_pool {
