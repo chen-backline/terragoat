@@ -18,12 +18,13 @@ resource "azurerm_storage_account" "security_storage_account" {
 }
 
 resource "azurerm_mssql_server" "mssql1" {
-  name                         = "terragoat-mssql1-${var.environment}${random_integer.rnd_int.result}"
-  resource_group_name          = azurerm_resource_group.example.name
-  location                     = azurerm_resource_group.example.location
-  version                      = "12.0"
-  administrator_login          = "missadministrator"
-  administrator_login_password = "AdminPassword123!"
+  name                          = "terragoat-mssql1-${var.environment}${random_integer.rnd_int.result}"
+  resource_group_name           = azurerm_resource_group.example.name
+  location                      = azurerm_resource_group.example.location
+  version                       = "12.0"
+  administrator_login           = "missadministrator"
+  administrator_login_password  = "AdminPassword123!"
+  public_network_access_enabled = false
   tags = {
     git_commit           = "c6f8caa51942284d02465518822685897ad90141"
     git_file             = "terraform/azure/mssql.tf"
