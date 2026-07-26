@@ -36,6 +36,32 @@ resource "azurerm_mssql_server" "mssql1" {
   }
 }
 
+resource "azurerm_monitor_diagnostic_setting" "mssql1" {
+  name                       = "terragoat-mssql1-diag-${var.environment}"
+  target_resource_id         = azurerm_mssql_server.mssql1.id
+  log_analytics_workspace_id = azurerm_log_analytics_workspace.shared.id
+
+  log {
+    category = "SQLSecurityAuditEvents"
+    enabled  = true
+
+    retention_policy {
+      enabled = true
+      days    = 30
+    }
+  }
+
+  metric {
+    category = "Basic"
+    enabled  = true
+
+    retention_policy {
+      enabled = true
+      days    = 30
+    }
+  }
+}
+
 resource "azurerm_mssql_server" "mssql2" {
   name                         = "mssql2-${var.environment}${random_integer.rnd_int.result}"
   resource_group_name          = azurerm_resource_group.example.name
