@@ -246,3 +246,54 @@ resource "azurerm_mssql_server_security_alert_policy" "alertpolicy7" {
   retention_days  = 20
   email_addresses = ["securityengineer@bridgecrew.io"]
 }
+
+resource "azurerm_monitor_diagnostic_setting" "mssql1" {
+  name                       = "terragoat-diag-mssql1-${var.environment}"
+  target_resource_id         = azurerm_mssql_server.mssql1.id
+  log_analytics_workspace_id = azurerm_log_analytics_workspace.shared.id
+
+  log {
+    category = "SQLSecurityAuditEvents"
+    enabled  = true
+
+    retention_policy {
+      enabled = false
+    }
+  }
+
+  log {
+    category = "DevOpsOperationsAudit"
+    enabled  = true
+
+    retention_policy {
+      enabled = false
+    }
+  }
+
+  metric {
+    category = "Basic"
+    enabled  = true
+
+    retention_policy {
+      enabled = false
+    }
+  }
+
+  metric {
+    category = "InstanceAndAppAdvanced"
+    enabled  = true
+
+    retention_policy {
+      enabled = false
+    }
+  }
+
+  metric {
+    category = "WorkloadManagement"
+    enabled  = true
+
+    retention_policy {
+      enabled = false
+    }
+  }
+}

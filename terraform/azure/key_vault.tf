@@ -1,3 +1,11 @@
+resource "azurerm_log_analytics_workspace" "shared" {
+  name                = "terragoat-law-${var.environment}"
+  location            = azurerm_resource_group.example.location
+  resource_group_name = azurerm_resource_group.example.name
+  sku                 = "PerGB2018"
+  retention_in_days   = 30
+}
+
 resource "azurerm_key_vault" "example" {
   name                = "terragoat-key-${var.environment}${random_integer.rnd_int.result}"
   location            = azurerm_resource_group.example.location
@@ -68,5 +76,38 @@ resource "azurerm_key_vault_secret" "secret" {
     git_org              = "bridgecrewio"
     git_repo             = "terragoat"
     yor_trace            = "40517524-f05d-485b-bfbe-3fa0dbee511e"
+  }
+}
+
+resource "azurerm_monitor_diagnostic_setting" "key_vault_example" {
+  name                       = "terragoat-diag-kv-${var.environment}"
+  target_resource_id         = azurerm_key_vault.example.id
+  log_analytics_workspace_id = azurerm_log_analytics_workspace.shared.id
+
+  log {
+    category = "AuditEvent"
+    enabled  = true
+
+    retention_policy {
+      enabled = false
+    }
+  }
+
+  log {
+    category = "AzurePolicyEvaluationDetails"
+    enabled  = true
+
+    retention_policy {
+      enabled = false
+    }
+  }
+
+  metric {
+    category = "AllMetrics"
+    enabled  = true
+
+    retention_policy {
+      enabled = false
+    }
   }
 }
